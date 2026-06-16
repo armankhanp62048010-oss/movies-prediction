@@ -105,7 +105,14 @@ async def recommend_movie(movie: str):
     return {
         "movies": names
     }
+import os
+import gdown
 
+FILE_ID = "1enObAXztRCExZtvVSZpL_CmCZ-tuIykr"
+
+if not os.path.exists("similarity.pkl"):
+    url = f"https://drive.google.com/uc?id={FILE_ID}"
+    gdown.download(url, "similarity.pkl", quiet=False)
 
 
 if __name__ == "__main__":
