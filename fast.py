@@ -114,6 +114,13 @@ if not os.path.exists("similarity.pkl"):
     url = f"https://drive.google.com/uc?id={FILE_ID}"
     gdown.download(url, "similarity.pkl", quiet=False)
 
+# movies.pkl
+if not os.path.exists("movies.pkl"):
+    gdown.download(
+        "https://drive.google.com/uc?id=1sP4lqlftxsoVbGvd5HLBQwTTREMB1lm3",
+        "movies.pkl",
+        quiet=False
+    )
 
 if __name__ == "__main__":
     uvicorn.run(
