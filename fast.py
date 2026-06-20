@@ -9,29 +9,31 @@ from fastapi.templating import Jinja2Templates
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
-# ==========================
-# Download PKL Files
-# ==========================
+# Download PKL Files and load 
 
 if not os.path.exists("similarity.pkl"):
     gdown.download(
-        "https://drive.google.com/uc?id=1enObAXztRCExZtvVSZpL_CmCZ-tuIykr",
+        "https://drive.google.com/uc?id=1sP4lqlftxsoVbGvd5HLBQwTTREMB1lm3",
         "similarity.pkl",
         quiet=False
     )
 
-if not os.path.exists("movies.pkl"):
-    gdown.download(
-        "https://drive.google.com/uc?id=1sP4lqlftxsoVbGvd5HLBQwTTREMB1lm3",
-        "movies.pkl",
+similarity = pickle.load(open("similarity.pkl", "rb"))
+
+if not os.path.exists("Movies.pkl"):
+    gdown.download("https://drive.google.com/uc?id=1enObAXztRCExZtvVSZpL_CmCZ-tuIykr",
+        
+        "Movies.pkl",
         quiet=False
     )
 
-# ==========================
-# FastAPI App
-# ==========================
 
+Movies = pickle.load(open("Movies.pkl", "rb"))
+
+print(Movies)
+# FastAPI App
 app = FastAPI()
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -43,16 +45,15 @@ app.add_middleware(
 
 templates = Jinja2Templates(directory="templates")
 
-# ==========================
-# Load Data
-# ==========================
 
-Movies = pickle.load(open("movies.pkl", "rb"))
-similarity = pickle.load(open("similarity.pkl", "rb"))
+@app.get("/test")
+def test():
+    return {
+        "columns": Movies.columns.tolist(),
+        "shape": Movies.shape
+    }
 
-# ==========================
 # Search Movies
-# ==========================
 
 @app.get("/search/{query}")
 def search_movie(query: str):
@@ -67,9 +68,7 @@ def search_movie(query: str):
 
     return movies.tolist()
 
-# ==========================
 # Recommendation Function
-# ==========================
 
 def recommend(movie):
 
@@ -93,9 +92,7 @@ def recommend(movie):
 
     return recommended_movies
 
-# ==========================
 # Home Page
-# ==========================
 
 @app.get("/")
 async def home(request: Request):
@@ -105,22 +102,17 @@ async def home(request: Request):
         name="index.html"
     )
 
-# ==========================
 # Recommendation API
-# ==========================
 
 @app.get("/recommend/{movie}")
 async def recommend_movie(movie: str):
 
-    names = recommend(movie)
+    names= recommend(movie)
 
     return {
-        "movies": names
+        "movies":names
     }
-
-# ==========================
 # Run App
-# ==========================
 
 if __name__ == "__main__":
     uvicorn.run(
