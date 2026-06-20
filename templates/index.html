@@ -194,75 +194,61 @@ button:active {
 
     <div id="result" class="movies"></div>
 
-    <script>
-
-
-        
-const inp = document.getElementById("movie");
+    <script>const inp = document.getElementById("movie");
 const suggestions = document.getElementById("suggestions");
 
-inp.addEventListener("input", async ()=>{
+inp.addEventListener("input", async () => {
 
     let query = inp.value;
 
-    if(query.length < 2){
+    if (query.length < 2) {
         suggestions.innerHTML = "";
         return;
     }
 
-    let response = await fetch(
-        `http://127.0.0.1:8000/search/${query}`
-    );
-
+    let response = await fetch(`/search/${query}`);
     let data = await response.json();
 
     suggestions.innerHTML = "";
 
     data.forEach(movie => {
-
         suggestions.innerHTML += `
-            <div class="suggestion">
-                ${movie}
-            </div>
+            <div class="suggestion">${movie}</div>
         `;
-
     });
 });
 
+// Click on suggestion
+suggestions.addEventListener("click", (e) => {
+    if (e.target.classList.contains("suggestion")) {
+        inp.value = e.target.innerText;
+        suggestions.innerHTML = "";
+    }
+});
 
+async function getMovies() {
 
-        async function getMovies(){
+    let movie = document.getElementById("movie").value;
 
-            let movie =
-                document.getElementById("movie").value;
+    if (movie === "") {
+        alert("Enter movie name");
+        return;
+    }
 
-            if(movie === ""){
-                alert("Enter movie name");
-                return;
-            }
+    let response = await fetch(`/recommend/${movie}`);
+    let data = await response.json();
 
-            let response = await fetch(
-                `http://127.0.0.1:8000/recommend/${movie}`
-            );
+    let result = document.getElementById("result");
+    result.innerHTML = "";
 
-            let data = await response.json();
-
-            console.log(data);
-
-            let result =
-                document.getElementById("result");
-
-            result.innerHTML = "";
-
-            for(let i = 0; i < data.movies.length; i++){
-
-                result.innerHTML += `
-                    <div class="card">
-                        <h3>${data.movies[i]}</h3>
-                    </div>
-                `;
-            }
-        }
+    data.movies.forEach(movie => {
+        result.innerHTML += `
+            <div class="card">
+                <h3>${movie}</h3>
+            </div>
+        `;
+    });
+}
 
     </script>
 
