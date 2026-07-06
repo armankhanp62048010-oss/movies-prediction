@@ -2,6 +2,14 @@
 
 A machine learning web application that recommends movies based on similarity scores.
 
+📸 Project Screenshots
+🏠 Home Page
+
+![PNR Status Result](pic1.jpeg)
+![PNR Status Result](pic2.jpeg)
+
+🚆 PNR Status Result
+
 ## Live Demo
 
 🌐 https://movies-prediction-1.onrender.com
